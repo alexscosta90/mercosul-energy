@@ -1,0 +1,12 @@
+bundle:
+  name: mercosul-energy
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://dbc-2aba86fa-d4c0.cloud.databricks.com

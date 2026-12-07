@@ -2,24 +2,53 @@
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Databricks](https://img.shields.io/badge/Databricks-FF3621?logo=databricks&logoColor=white) ![Spark](https://img.shields.io/badge/Apache%20Spark-E25A1C?logo=apachespark&logoColor=white) ![Delta Lake](https://img.shields.io/badge/Delta%20Lake-0088CC) ![SQL](https://img.shields.io/badge/SQL-336791) ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github)
 
-Pipeline de Engenharia de Dados para análise da evolução da matriz elétrica de Brasil, Argentina, Paraguai e Uruguai, desenvolvido no Databricks como projeto do programa EmpregaDados.
+Projeto de Engenharia de Dados desenvolvido em Databricks para ingestão, tratamento e análise da evolução da matriz elétrica de Brasil, Argentina, Paraguai e Uruguai entre 2000 e 2025.
+
+O projeto demonstra a construção de um **pipeline Lakehouse ponta a ponta**, desde a ingestão de dados externos via API até a disponibilização de tabelas analíticas confiáveis para apoiar a tomada de decisão no setor energético.
+
+A solução implementa arquitetura Medalhão (Bronze, Silver e Gold), ingestão parametrizada, Delta MERGE idempotente, Data Quality, Unity Catalog e orquestração automatizada com Databricks Asset Bundles.
+
+## Destaques técnicos
+
+- Ingestão parametrizada de API REST em formato JSON.
+- Processamento distribuído com PySpark e Spark SQL.
+- Delta MERGE com controle de versão e idempotência comprovada.
+- Cinco regras de Data Quality orientadas ao contexto de negócio.
+- Governança e organização de dados com Unity Catalog.
+- Orquestração com Databricks Asset Bundles e ingestões em paralelo.
+- Gerenciamento de credenciais com Databricks Secrets.
+- Versionamento incremental com Git, branches e Pull Request.
 
 ## 1. Pergunta de negócio
 
-Como evoluíram a geração elétrica e a participação das fontes renováveis nos quatro países selecionados entre 2000 e 2025? Como comparar o crescimento da geração solar e eólica entre mercados de diferentes dimensões?
+Quais dos países analisados lideraram a expansão da geração renovável entre 2000 e 2025 e como comparar esse crescimento entre mercados com matrizes elétricas de diferentes dimensões?
+
+A análise busca compreender a evolução da composição energética, identificar tendências de expansão das fontes solar e eólica e avaliar a participação das energias renováveis na geração elétrica de cada país.
 
 ## 2. Resultados do projeto
+
+O pipeline processou **1.716 registros históricos**, consolidando 26 anos de informações de quatro países em cinco tabelas analíticas voltadas ao acompanhamento da transição energética na região.
 
 | Indicador | Resultado |
 |---|---:|
 | Países analisados | 4 |
 | Período | 2000–2025 |
+| Anos de dados históricos | 26 |
 | Registros Bronze | 1.716 |
 | Registros Silver | 1.716 |
 | Chaves duplicadas na Silver | 0 |
 | Tabelas Gold | 5 |
+| Linhas analíticas na Gold | 1.300 |
+| Registros alterados no segundo MERGE | 0 |
 | Tarefas concluídas no Job | 7/7 |
 | Duração da execução de referência | 3 min 37 s |
+
+### Principais insights de negócio
+
+- **Brasil:** crescimento de 718,79% na geração solar entre 2020 e 2025.
+- **Argentina:** crescimento de 97,98% na geração eólica no mesmo período.
+- **Uruguai:** energia eólica representando 40,56% da geração elétrica em 2025.
+- **Paraguai:** predominância hidrelétrica e presença de exportações líquidas de energia.
 
 ## 3. Fonte de dados
 
@@ -84,7 +113,7 @@ O JSON é armazenado no Volume antes da transformação em registros tabulares. 
 | Uruguai | 442 |
 | **Total** | **1.716** |
 
-O contrato da API inclui entidade, código da entidade, data, série energética, indicadores de agregação, geração em TWh e participação percentual. A conferência da extração deve comparar a quantidade retornada pela API com os registros efetivamente armazenados no Landing.
+O contrato da API inclui entidade, código da entidade, data, série energética, indicadores de agregação, geração em TWh e participação percentual. O notebook compara a quantidade informada pela API com os registros recebidos, relê o JSON salvo no Landing e confere a contagem da tabela Bronze. As verificações individuais interrompem a execução em caso de divergência. O período de referência do pipeline é fixado em 2000–2025.
 
 ## 6. Camada Silver
 
@@ -126,11 +155,15 @@ O Delta MERGE insere novas chaves e permite atualizar registros cujo conteúdo m
 
 As regras foram orientadas pelo comportamento observado na base, evitando descartar valores válidos apenas por parecerem anômalos.
 
-| Regra | Ocorrências | Tratamento |
+| Regra | Violações observadas | Tratamento em caso de violação |
 |---|---:|---|
-| Unicidade da chave composta | 0 duplicidades | Validar a unicidade |
-| Geração negativa | 41 | Manter: ocorrências em `Net imports`, representando exportações líquidas |
-| Participação acima de 100% | 63 | Manter: ocorrências em `Demand`, cuja razão em relação à geração pode superar 100% |
+| DQ01 — Valores nulos | 0 | Interromper o Job |
+| DQ02 — Chaves duplicadas | 0 | Interromper o Job |
+| DQ03 — Valor energético negativo fora de `Net imports` | 0 | Interromper o Job |
+| DQ04 — Percentual superior a 100% fora de `Demand` | 0 | Interromper o Job |
+| DQ05 — Registros fora do escopo | 0 | Interromper o Job |
+
+Os valores negativos de `Net imports` e os percentuais superiores a 100% de `Demand` são exceções válidas, preservadas na Silver. Não constituem violações das regras DQ03 e DQ04.
 
 As 41 ocorrências negativas distribuem-se entre Paraguai (26) e Uruguai (15). As 63 participações acima de 100% distribuem-se entre Argentina (26), Brasil (26) e Uruguai (11).
 
@@ -271,8 +304,12 @@ O target `dev` do Bundle representa o ambiente de implantação; não é a mesma
 
 **Alex Santos da Costa**
 
-**Engenheiro de Dados & IA | Python | SQL | Engenheiro Eletricista**
+**Engenharia de Dados | Databricks | Python | SQL | Apache Spark | Delta Lake | Engenheiro Eletricista**
 
-Profissional com experiência no setor elétrico, aplicando conhecimentos de engenharia, análise de dados e inteligência artificial no desenvolvimento de soluções orientadas a dados.
+Profissional com experiência no setor elétrico, conectando conhecimentos de Engenharia Elétrica e Engenharia de Dados para desenvolver pipelines, automações e soluções analíticas orientadas a problemas reais de negócio.
 
 [GitHub](https://github.com/alexscosta90)
+
+---
+
+Projeto desenvolvido no programa EmpregaDados, aplicando os conceitos de arquitetura Lakehouse, qualidade de dados, idempotência e orquestração de pipelines.

@@ -276,13 +276,56 @@ mercosul-energy/
 
 Pré-requisitos: workspace Databricks com Unity Catalog e compute serverless, Databricks CLI, Git, acesso à API Ember e permissões para criação dos recursos.
 
+### 1. Obter a chave da API Ember
+
+1. Acesse a [página da API Ember](https://ember-energy.org/data/api/).
+2. Na seção **Signup**, clique em **API Signup** e cadastre seu e-mail.
+3. Confirme seu endereço de e-mail e obtenha a chave (API Key) enviada pela Ember.
+
+Para consultar os endpoints disponíveis, acesse a [documentação da API Ember](https://api.ember-energy.org/v1/docs).
+
+### 2. Clonar o repositório
+
 ```bash
 git clone https://github.com/alexscosta90/mercosul-energy.git
 cd mercosul-energy
-databricks auth login --host https://<seu-workspace> --profile mercosul-energy
 ```
 
-Configure o host do seu workspace no Bundle, se necessário. Crie o secret scope e a chave com os mesmos nomes referenciados pelo notebook Bronze. Armazene a credencial da Ember nesse secret, nunca diretamente no código.
+### 3. Configurar o Databricks
+
+Substitua `https://SEU-WORKSPACE` pela URL do seu workspace Databricks e autentique-se com o perfil `mercosul-energy`.
+
+```bash
+databricks auth login --host https://SEU-WORKSPACE --profile mercosul-energy
+```
+
+No arquivo `databricks.yml`, atualize o campo `workspace.host` do target `dev` com a mesma URL.
+
+### 4. Configurar a chave da API
+
+Crie o secret scope `mercosul-energy`. Se ele já existir no seu workspace, pule este comando.
+
+```bash
+databricks secrets create-scope mercosul-energy --profile mercosul-energy
+```
+
+Execute o comando abaixo e insira a chave obtida na Ember quando o terminal solicitar.
+
+```bash
+databricks secrets put-secret mercosul-energy ember-api-key --profile mercosul-energy
+```
+
+O notebook Bronze recupera automaticamente a credencial armazenada no Databricks Secrets durante a execução.
+
+```python
+api_key = dbutils.secrets.get(scope="mercosul-energy", key="ember-api-key")
+```
+
+Nunca armazene credenciais diretamente no código ou no GitHub.
+
+### 5. Validar, implantar e executar o pipeline
+
+Na raiz do repositório, valide a configuração do Bundle, implante os recursos e execute o job.
 
 ```bash
 databricks bundle validate --profile mercosul-energy
@@ -290,7 +333,9 @@ databricks bundle deploy --profile mercosul-energy
 databricks bundle run mercosul_energy_job --profile mercosul-energy
 ```
 
-O target `dev` do Bundle representa o ambiente de implantação; não é a mesma coisa que a branch Git `develop`. O fluxo de versionamento utiliza `develop` para evolução e `main` para a versão estável.
+No workspace Databricks, abra **Jobs & Pipelines** e acompanhe a execução das sete tarefas do job. Após a conclusão, abra **Catalog** e consulte as tabelas no catálogo `mercosul_energy`.
+
+O target `dev` do Bundle define o ambiente de implantação. No Git, a branch `develop` é usada para a evolução do projeto e a branch `main` mantém a versão estável.
 
 ## 12. Limitações e próximos passos
 

@@ -233,7 +233,7 @@ A predominância hidrelétrica e as exportações líquidas do Paraguai levantam
 
 ## 9. Orquestração e automação
 
-O pipeline utiliza Databricks Asset Bundles, com configuração em `databricks.yml` e `resources/pipeline.yml`. As tarefas Bronze recebem parâmetros por país e executam em paralelo. Silver depende das quatro ingestões e Gold depende da Silver.
+O pipeline utiliza Databricks Asset Bundles, com configuração em `databricks.yml` e [`resources/mercosul_job.yml`](resources/mercosul_job.yml). As tarefas Bronze recebem parâmetros por país e executam em paralelo. Silver depende das quatro ingestões e Gold depende da Silver.
 
 ```mermaid
 flowchart TD
@@ -265,7 +265,7 @@ mercosul-energy/
 ├── 04_gold.ipynb
 ├── databricks.yml
 ├── resources/
-│   └── pipeline.yml
+│   └── mercosul_job.yml
 ├── docs/
 │   └── images/
 ├── .gitignore

@@ -221,3 +221,31 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Databricks, credenciais locais e dados de regressão
+.databricks/
+.databrickscfg*
+.env.*
+!.env.example
+.secrets/
+*.pem
+*.key
+backups/
+backup/
+Etapa0_*/
+*.parquet
+generation_*.json
+*.ember.json
+checkpoints/
+_delta_log/
+*.duckdb*
+
+# Exportações do Landing e ensaio isolado de homologação
+landing/
+capturas/
+metadados/
+prontos/
+confirmadas/
+sintetico_6c/
+ensaio_sintetico_6c*
+sintetico-*.json

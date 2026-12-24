@@ -4,9 +4,42 @@ bundle:
 include:
   - resources/*.yml
 
+# A raiz do Bundle é também a pasta dos notebooks e módulos importados.
+sync:
+  include:
+    - mercosul_*.py
+  exclude:
+    - 00_teste_conectividade.ipynb
+    - docs/**
+    - tests/**
+    - README.md
+    - requirements-test.txt
+
+workspace:
+  root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/incremental/${bundle.target}
+
+variables:
+  catalogo:
+    description: Catálogo UC isolado com sufixo do target
+  ano_inicio:
+    default: "2000"
+  ano_fim:
+    default: "2025"
+  janela_anos:
+    default: "2"
+  secret_scope:
+    default: mercosul-energy
+  secret_key:
+    default: ember-api-key
+
 targets:
   dev:
     default: true
     mode: development
-    workspace:
-      host: https://dbc-2aba86fa-d4c0.cloud.databricks.com
+    variables:
+      catalogo: mercosul_energy_dev
+  homolog:
+    mode: development
+    variables:
+      catalogo: mercosul_energy_homolog
+      secret_scope: mercosul-energy-homolog

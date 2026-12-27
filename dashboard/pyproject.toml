@@ -1,0 +1,21 @@
+[project]
+name = "mercosul-energy-dashboard"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "streamlit>=1.57,<2",
+    "duckdb>=1.4,<2",
+    "pandas==3.1.2",
+    "plotly>=6,<7",
+    "pyarrow>=20",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.12"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

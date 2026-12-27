@@ -1,0 +1,3 @@
+/dashboard/data/v1.0.0/manifest.json text eol=lf
+/dashboard/data/v1.0.0/SHA256SUMS text eol=lf
+/dashboard/data/v1.0.0/*.parquet binary

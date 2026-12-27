@@ -249,3 +249,18 @@ confirmadas/
 sintetico_6c/
 ensaio_sintetico_6c*
 sintetico-*.json
+
+# Distribuição controlada do snapshot Gold aprovado
+/dashboard/data/*
+!/dashboard/data/v1.0.0/
+/dashboard/data/v1.0.0/*
+!/dashboard/data/v1.0.0/matriz_eletrica.parquet
+!/dashboard/data/v1.0.0/balanco_eletrico.parquet
+!/dashboard/data/v1.0.0/evolucao_renovaveis.parquet
+!/dashboard/data/v1.0.0/evolucao_solar.parquet
+!/dashboard/data/v1.0.0/evolucao_eolica.parquet
+!/dashboard/data/v1.0.0/manifest.json
+!/dashboard/data/v1.0.0/SHA256SUMS
+!/dashboard/data/v1.0.0/ATTRIBUTION.md
+/dashboard/.evidence/
+**/.streamlit/secrets.toml

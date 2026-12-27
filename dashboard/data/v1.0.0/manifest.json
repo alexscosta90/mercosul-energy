@@ -1,0 +1,423 @@
+{
+  "version": "1.0.0",
+  "git_base": "8399d1e8bc5b2e4856b3dd660bf831447ca3ed87",
+  "created_utc": "2026-12-24T18:36:05.999261+00:00",
+  "source": "mercosul_energy_homolog.gold",
+  "period": [
+    2000,
+    2025
+  ],
+  "countries": [
+    "ARG",
+    "BRA",
+    "PRY",
+    "URY"
+  ],
+  "validation": "Delta v1 vs Etapa 0, full equality by key including decimals and null positions. Identical reference Parquet files reused.",
+  "tables": {
+    "matriz_eletrica": {
+      "file": "matriz_eletrica.parquet",
+      "delta_version": 1,
+      "delta_timestamp_utc": "2026-12-24T14:58:04.435Z",
+      "key": [
+        "entity_code",
+        "ano",
+        "fonte"
+      ],
+      "rows": 884,
+      "columns": [
+        {
+          "name": "entity_code",
+          "type": "string",
+          "nullable": true,
+          "position": 0
+        },
+        {
+          "name": "entity",
+          "type": "string",
+          "nullable": true,
+          "position": 1
+        },
+        {
+          "name": "ano",
+          "type": "int",
+          "nullable": true,
+          "position": 2
+        },
+        {
+          "name": "fonte",
+          "type": "string",
+          "nullable": true,
+          "position": 3
+        },
+        {
+          "name": "generation_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 4
+        },
+        {
+          "name": "share_of_generation_pct",
+          "type": "decimal(10,4)",
+          "nullable": true,
+          "position": 5
+        }
+      ],
+      "nulls": {
+        "entity_code": 0,
+        "entity": 0,
+        "ano": 0,
+        "fonte": 0,
+        "generation_twh": 0,
+        "share_of_generation_pct": 0
+      },
+      "bytes": 5012,
+      "sha256": "ca108f5019e032c4dadd195082a714a79e542ffb743608f457e35622d9710a5b"
+    },
+    "evolucao_renovaveis": {
+      "file": "evolucao_renovaveis.parquet",
+      "delta_version": 1,
+      "delta_timestamp_utc": "2026-12-24T14:58:07.067Z",
+      "key": [
+        "entity_code",
+        "ano"
+      ],
+      "rows": 104,
+      "columns": [
+        {
+          "name": "entity_code",
+          "type": "string",
+          "nullable": true,
+          "position": 0
+        },
+        {
+          "name": "entity",
+          "type": "string",
+          "nullable": true,
+          "position": 1
+        },
+        {
+          "name": "ano",
+          "type": "int",
+          "nullable": true,
+          "position": 2
+        },
+        {
+          "name": "renovaveis_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 3
+        },
+        {
+          "name": "fosseis_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 4
+        },
+        {
+          "name": "geracao_total_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 5
+        },
+        {
+          "name": "renovaveis_pct",
+          "type": "decimal(10,4)",
+          "nullable": true,
+          "position": 6
+        }
+      ],
+      "nulls": {
+        "entity_code": 0,
+        "entity": 0,
+        "ano": 0,
+        "renovaveis_twh": 0,
+        "fosseis_twh": 0,
+        "geracao_total_twh": 0,
+        "renovaveis_pct": 0
+      },
+      "bytes": 2747,
+      "sha256": "aeafc99d9f0b317dbfcdaecf142809da294c85ff7cfbf4a44677ffffdc8ec7fe"
+    },
+    "balanco_eletrico": {
+      "file": "balanco_eletrico.parquet",
+      "delta_version": 1,
+      "delta_timestamp_utc": "2026-12-24T14:58:10.019Z",
+      "key": [
+        "entity_code",
+        "ano"
+      ],
+      "rows": 104,
+      "columns": [
+        {
+          "name": "entity_code",
+          "type": "string",
+          "nullable": true,
+          "position": 0
+        },
+        {
+          "name": "entity",
+          "type": "string",
+          "nullable": true,
+          "position": 1
+        },
+        {
+          "name": "ano",
+          "type": "int",
+          "nullable": true,
+          "position": 2
+        },
+        {
+          "name": "geracao_total_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 3
+        },
+        {
+          "name": "demanda_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 4
+        },
+        {
+          "name": "importacao_liquida_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 5
+        },
+        {
+          "name": "classificacao",
+          "type": "string",
+          "nullable": true,
+          "position": 6
+        }
+      ],
+      "nulls": {
+        "entity_code": 0,
+        "entity": 0,
+        "ano": 0,
+        "geracao_total_twh": 0,
+        "demanda_twh": 0,
+        "importacao_liquida_twh": 0,
+        "classificacao": 0
+      },
+      "bytes": 2753,
+      "sha256": "cfc303984ec5b8bdeb1c22f12bcc031878e4992db038c9e4b90331892ffebe97"
+    },
+    "evolucao_solar": {
+      "file": "evolucao_solar.parquet",
+      "delta_version": 1,
+      "delta_timestamp_utc": "2026-12-24T14:58:13.388Z",
+      "key": [
+        "entity_code",
+        "ano"
+      ],
+      "rows": 104,
+      "columns": [
+        {
+          "name": "entity_code",
+          "type": "string",
+          "nullable": true,
+          "position": 0
+        },
+        {
+          "name": "entity",
+          "type": "string",
+          "nullable": true,
+          "position": 1
+        },
+        {
+          "name": "ano",
+          "type": "int",
+          "nullable": true,
+          "position": 2
+        },
+        {
+          "name": "solar_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 3
+        },
+        {
+          "name": "solar_pct",
+          "type": "decimal(10,4)",
+          "nullable": true,
+          "position": 4
+        },
+        {
+          "name": "solar_ano_anterior_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 5
+        },
+        {
+          "name": "solar_base_2020_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 6
+        },
+        {
+          "name": "solar_base_2020_pct",
+          "type": "decimal(10,4)",
+          "nullable": true,
+          "position": 7
+        },
+        {
+          "name": "crescimento_twh",
+          "type": "decimal(20,4)",
+          "nullable": true,
+          "position": 8
+        },
+        {
+          "name": "crescimento_anual_pct",
+          "type": "decimal(26,2)",
+          "nullable": true,
+          "position": 9
+        },
+        {
+          "name": "indice_base_100",
+          "type": "decimal(25,2)",
+          "nullable": true,
+          "position": 10
+        },
+        {
+          "name": "crescimento_acumulado_pct",
+          "type": "decimal(26,2)",
+          "nullable": true,
+          "position": 11
+        },
+        {
+          "name": "evolucao_participacao_pp",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "position": 12
+        }
+      ],
+      "nulls": {
+        "entity_code": 0,
+        "entity": 0,
+        "ano": 0,
+        "solar_twh": 0,
+        "solar_pct": 0,
+        "solar_ano_anterior_twh": 4,
+        "solar_base_2020_twh": 0,
+        "solar_base_2020_pct": 0,
+        "crescimento_twh": 4,
+        "crescimento_anual_pct": 65,
+        "indice_base_100": 80,
+        "crescimento_acumulado_pct": 80,
+        "evolucao_participacao_pp": 80
+      },
+      "bytes": 4051,
+      "sha256": "c48ddb6289b0e0ea4de848755ec14dc71b6f8ff1f63ebec98759f2e4db4a7fb2"
+    },
+    "evolucao_eolica": {
+      "file": "evolucao_eolica.parquet",
+      "delta_version": 1,
+      "delta_timestamp_utc": "2026-12-24T14:58:16.386Z",
+      "key": [
+        "entity_code",
+        "ano"
+      ],
+      "rows": 104,
+      "columns": [
+        {
+          "name": "entity_code",
+          "type": "string",
+          "nullable": true,
+          "position": 0
+        },
+        {
+          "name": "entity",
+          "type": "string",
+          "nullable": true,
+          "position": 1
+        },
+        {
+          "name": "ano",
+          "type": "int",
+          "nullable": true,
+          "position": 2
+        },
+        {
+          "name": "eolica_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 3
+        },
+        {
+          "name": "eolica_pct",
+          "type": "decimal(10,4)",
+          "nullable": true,
+          "position": 4
+        },
+        {
+          "name": "eolica_ano_anterior_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 5
+        },
+        {
+          "name": "eolica_base_2020_twh",
+          "type": "decimal(18,4)",
+          "nullable": true,
+          "position": 6
+        },
+        {
+          "name": "eolica_base_2020_pct",
+          "type": "decimal(10,4)",
+          "nullable": true,
+          "position": 7
+        },
+        {
+          "name": "crescimento_twh",
+          "type": "decimal(20,4)",
+          "nullable": true,
+          "position": 8
+        },
+        {
+          "name": "crescimento_anual_pct",
+          "type": "decimal(26,2)",
+          "nullable": true,
+          "position": 9
+        },
+        {
+          "name": "indice_base_100",
+          "type": "decimal(25,2)",
+          "nullable": true,
+          "position": 10
+        },
+        {
+          "name": "crescimento_acumulado_pct",
+          "type": "decimal(26,2)",
+          "nullable": true,
+          "position": 11
+        },
+        {
+          "name": "evolucao_participacao_pp",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "position": 12
+        }
+      ],
+      "nulls": {
+        "entity_code": 0,
+        "entity": 0,
+        "ano": 0,
+        "eolica_twh": 0,
+        "eolica_pct": 0,
+        "eolica_ano_anterior_twh": 4,
+        "eolica_base_2020_twh": 0,
+        "eolica_base_2020_pct": 0,
+        "crescimento_twh": 4,
+        "crescimento_anual_pct": 39,
+        "indice_base_100": 86,
+        "crescimento_acumulado_pct": 86,
+        "evolucao_participacao_pp": 80
+      },
+      "bytes": 4348,
+      "sha256": "780c26752393a70b9342753fa59c6961cc494e9cded122116eead7e35d581d8a"
+    }
+  },
+  "rows": 1300
+}

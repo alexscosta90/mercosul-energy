@@ -40,7 +40,7 @@ class Contrato(unittest.TestCase):
                     compile(src, nome, "exec")
                 if nome == "04_gold":
                     self.assertNotRegex(src.lower(), r"bronze|drop table|evolucao_solar_eolica")
-        job = yaml.safe_load((ROOT / "resources/mercosul_job.yml").read_bytes())
+        job = yaml.safe_load((ROOT.parent / "resources/mercosul_job.yml").read_bytes())
         tarefas = job["resources"]["jobs"]["mercosul_energy_job"]["tasks"]
         self.assertEqual(len(tarefas), 8)
         ts = {t["task_key"]: t for t in tarefas}

@@ -48,7 +48,13 @@ def test_comparacao(gold):
     assert list(bars.y) == ["Paraguai", "Brasil", "Argentina", "Uruguai"]
     assert list(bars.marker.color) == [COLORS[c] for c in ["PRY", "BRA", "ARG", "URY"]]
     assert [br(v) for v in bars.x] == ["152,86", "98,51", "94,31", "81,19"]
-    assert list(bars.customdata[0]) == ["45,40 TWh", "29,70 TWh", "−15,70 TWh", "152,86%"]
+    assert list(bars.customdata[0]) == [
+        "45,40 TWh",
+        "29,70 TWh",
+        "−15,70 TWh",
+        "152,86%",
+        "Exportador líquido",
+    ]
     assert fig.layout.shapes[0].x0 == fig.layout.shapes[0].x1 == 100
     assert comparison({}, NAMES, ["PRY"], 2025) is None
 

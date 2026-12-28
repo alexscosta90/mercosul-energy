@@ -39,11 +39,11 @@ def insights(now, first, ranking, names):
                 f"De {first['yr']} a {now['yr']}, a geração elétrica variou {br(gain, True)} TWh.",
             )
         )
-    if now["d"] > 0:
+    if now["d"] and now["d"] > 0 and now["net"] is not None:
         notes.append(
             (
-                "Intercâmbio",
-                f"O saldo líquido equivale a {br(100 * now['net'] / now['d'], True)}% da demanda.",
+                "Intercâmbio elétrico",
+                f"{balance_class(now['net'])} · {br(abs(100 * now['net'] / now['d']))}% da demanda.",
             )
         )
     return notes
@@ -93,12 +93,23 @@ def annual(data, countries, year):
     return values
 
 
+EXCHANGE_GUIDE = (
+    "Valores positivos indicam importação líquida e valores negativos indicam exportação líquida."
+)
+
+
 def balance_class(net):
     if net is None:
-        return "Sem informação"
+        return "Dados indisponíveis"
     if net == 0:
-        return "Saldo zero"
+        return "Intercâmbio equilibrado"
     return "Importador líquido" if net > 0 else "Exportador líquido"
+
+
+def exchange_text(value, unit):
+    if value is None:
+        return balance_class(None)
+    return f"{balance_class(value)} · {describe(abs(value), unit)}"
 
 
 BASE = 2020

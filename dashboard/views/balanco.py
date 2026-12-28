@@ -2,7 +2,17 @@ import streamlit as st
 
 from src import components as ui
 from src import theme
-from src.metrics import annual, balance_class, br, describe, diff, extreme, ratio
+from src.metrics import (
+    EXCHANGE_GUIDE,
+    annual,
+    balance_class,
+    br,
+    describe,
+    diff,
+    exchange_text,
+    extreme,
+    ratio,
+)
 from src.queries import select
 
 IMPORT = "#FFAD52"
@@ -50,12 +60,13 @@ def comparison(data, names, countries, year):
                 describe(row["d"], "TWh"),
                 describe(row["net"], "TWh", True),
                 br(v) + "%",
+                balance_class(row["net"]),
             ]
             for _, row, v in ranked
         ],
         hovertemplate=(
             "<b>%{y} · " + str(year) + "</b><br>Geração elétrica · %{customdata[0]}"
-            "<br>Demanda · %{customdata[1]}<br>Saldo líquido · %{customdata[2]}"
+            "<br>Demanda · %{customdata[1]}<br>Intercâmbio elétrico · %{customdata[2]}<br>%{customdata[4]}"
             "<br>Autossuficiência · %{customdata[3]}<extra></extra>"
         ),
     )
@@ -163,6 +174,15 @@ def sufficiency_panel(data, names, countries, years):
                 )
 
 
+def exchange_history(data, names, countries, years, key, unit):
+    fig = ui.country_lines(years, countries, names, lambda c, y: annual(data, [c], y)[key], unit, 0)
+    for c, trace in zip(countries, fig.data, strict=True):
+        trace.customdata = [balance_class(data.get((c, y), {}).get("net")) for y in years]
+        trace.text = [describe(v, unit, True) for v in trace.y]
+        trace.hovertemplate = trace.name + " · %{text} · %{customdata}<extra></extra>"
+    return fig
+
+
 def balanco(tables, names, countries, start, end):
     if not ui.begin("Balanço elétrico", names, countries, start, end):
         return
@@ -172,10 +192,14 @@ def balanco(tables, names, countries, start, end):
         [
             ui.kpi("Geração", now["g"], "TWh", str(end)),
             ui.kpi("Demanda", now["d"], "TWh", str(end), ui.SUN),
+            theme.exchange_card(now["net"]),
             ui.kpi(
-                "Importação líquida", now["net"], "TWh", balance_class(now["net"]), ui.VIOLET, True
+                "Intercâmbio relativo",
+                abs(now["balance_pct"]) if now["balance_pct"] is not None else None,
+                "%",
+                "Da demanda",
+                ui.GREEN,
             ),
-            ui.kpi("Saldo relativo", now["balance_pct"], "%", "Da demanda", ui.GREEN, True),
         ]
     )
     unit = st.radio(
@@ -192,34 +216,38 @@ def balanco(tables, names, countries, start, end):
     )
     labels = [names[c] for c in ordered]
     values = [read(c, end) for c in ordered]
-    legend = "− Exportação líquida   ·   0 Equilíbrio   ·   + Importação líquida"
+    status = {c: balance_class(data.get((c, end), {}).get("net")) for c in ordered}
     left, right = st.columns(2)
-    with left, ui.panel("balancebars", f"Saldo em {end} · {unit}", legend):
+    with left, ui.panel("balancebars", f"Intercâmbio elétrico em {end} · {unit}", EXCHANGE_GUIDE):
         shades = [ui.GREY if not v else IMPORT if v > 0 else EXPORT for v in values]
-        fig = ui.bars(labels, [("Saldo", values, shades)], unit, center=True, height=272)
+        fig = ui.bars(
+            labels, [("Intercâmbio elétrico", values, shades)], unit, center=True, height=272
+        )
         # O sinal e a unidade também aparecem nos eixos e na legenda.
         fig.data[0].text = [describe(v, "", True) for v in values]
-        fig.data[0].hovertemplate = "%{y} · %{text} " + unit + "<extra></extra>"
+        fig.data[0].customdata = [status[c] for c in ordered]
+        fig.data[0].hovertemplate = "%{y} · %{text} " + unit + "<br>%{customdata}<extra></extra>"
         ui.show(fig, "Importadores à direita e exportadores à esquerda")
     with (
         right,
         ui.panel(
-            "balancehistory", f"Intercâmbio ao longo do tempo · {unit}", "Saldo nacional por ano"
+            "balancehistory",
+            f"Intercâmbio ao longo do tempo · {unit}",
+            "Intercâmbio elétrico anual por país",
         ),
     ):
         ui.show(
-            ui.country_lines(years, countries, names, read, unit, 0),
-            "Evolução do saldo líquido com referência em zero",
+            exchange_history(data, names, countries, years, key, unit),
+            "Evolução do intercâmbio elétrico com referência em zero",
         )
     sufficiency_panel(data, names, countries, years)
-    status = {c: balance_class(data.get((c, end), {}).get("net")) for c in ordered}
     st.markdown(f"**Posição dos países em {end}**")
     st.dataframe(
         [
             {
                 "País": names[c],
                 "Classificação": status[c],
-                "Saldo": describe(read(c, end), unit, True),
+                "Intercâmbio elétrico": describe(read(c, end), unit, True),
             }
             for c in ordered
         ],
@@ -232,16 +260,16 @@ def balanco(tables, names, countries, start, end):
     notes = [
         (
             "Posição da seleção",
-            f"{balance_class(now['net'])} · {describe(now[key], unit, True)} em {end}.",
+            f"{exchange_text(now[key], unit)} em {end}.",
         ),
         (
             "Perfil dos países",
-            f"Importadores · {groups.count('Importador líquido')}. Exportadores · {groups.count('Exportador líquido')}. Saldo zero · {groups.count('Saldo zero')}.",
+            f"Importadores · {groups.count('Importador líquido')}. Exportadores · {groups.count('Exportador líquido')}. Em equilíbrio · {groups.count('Intercâmbio equilibrado')}.",
         ),
     ]
     if v is not None and w != v:
         notes.append(
-            ("Extremos", f"{low} · {describe(w, unit, True)}. {high} · {describe(v, unit, True)}.")
+            ("Extremos", f"{low} · {exchange_text(w, unit)}. {high} · {exchange_text(v, unit)}.")
         )
     rows = []
     for c in ordered:
@@ -251,7 +279,7 @@ def balanco(tables, names, countries, start, end):
                 "País": names[c],
                 "Geração": describe(row["g"], "TWh"),
                 "Demanda": describe(row["d"], "TWh"),
-                "Saldo": describe(row["net"], "TWh", True),
+                "Intercâmbio elétrico": describe(row["net"], "TWh", True),
                 "% demanda": describe(row["balance_pct"], "%", True),
                 "Autossuficiência": describe(sufficiency(row), "%"),
             }
@@ -259,7 +287,7 @@ def balanco(tables, names, countries, start, end):
     ui.finish(
         notes,
         rows,
-        "O saldo publicado pode diferir da demanda menos a geração por arredondamento. A razão usa o saldo somado dividido pela demanda somada. Valores negativos indicam exportações líquidas. Não há identificação de fluxos bilaterais. "
+        f"Intercâmbio elétrico = importações − exportações. {EXCHANGE_GUIDE} Os cartões mostram a magnitude após a soma com sinais. A razão usa o intercâmbio agregado dividido pela demanda agregada. Pode haver diferenças de arredondamento entre o intercâmbio publicado e a demanda menos a geração. Não há identificação de fluxos bilaterais. "
         "Autossuficiência elétrica = geração elétrica total ÷ demanda total de eletricidade × 100, ambas publicadas na Gold balanco_eletrico. "
         "Acima de 100%, a geração anual supera a demanda. Abaixo de 100%, ela é inferior à demanda. "
         "O balanço elétrico anual não garante autossuficiência elétrica em todos os horários. "

@@ -4,7 +4,7 @@ import streamlit as st
 
 from src import charts, theme
 from src import components as ui
-from src.metrics import balance_class, br, describe, ratio
+from src.metrics import EXCHANGE_GUIDE, balance_class, br, describe, ratio
 from src.queries import query, select
 from views.matriz import style
 
@@ -92,7 +92,7 @@ def geographic(rows, names, end):
                 <b style="color:{color}">{charts.metric_text(metric, v)}</b></div>
                 <div class="geo-track"><div style="background:{color};width:{width}%;left:{offset}%"></div></div>"""
             if signed:
-                html += '<div class="geo-copy">Negativo · exportação &nbsp; / &nbsp; Positivo · importação</div>'
+                html += f'<div class="geo-copy">{EXCHANGE_GUIDE}</div>'
             st.html(html)
             st.caption(
                 "Clique na sigla no mapa para filtrar um país. Cinza indica países fora da seleção ou sem dados."
@@ -128,7 +128,7 @@ def supply(now, rows, names):
         items += f"<div><span>Geração própria</span><strong>{describe(g, 'TWh')}</strong></div>"
     else:
         items += f"<div><span>Demanda total</span><strong>{describe(d, 'TWh')}</strong></div>"
-    items += f"<div><span>Saldo líquido</span><strong>{describe(net, 'TWh', True)}</strong></div>"
+    items += f"<div><span>Intercâmbio elétrico</span><strong>{describe(abs(net), 'TWh')}</strong><span>{balance_class(net)}</span></div>"
     with st.container(border=True, key="lines"):
         st.html(f"""<div class="supply-header"><div class="analysis-title">Atendimento à demanda elétrica · {now["yr"]}</div>
         <span><b>{describe(coverage, "%")}</b> de cobertura</span></div>
@@ -138,12 +138,12 @@ def supply(now, rows, names):
         ]
         if differences or gap:
             st.warning(
-                f"Diferença entre demanda e geração mais saldo líquido · {br(gap, True)} TWh no conjunto. "
+                f"Diferença entre demanda e geração mais intercâmbio elétrico · {br(gap, True)} TWh no conjunto. "
                 + " · ".join(differences)
             )
         else:
             st.caption(
-                "Demanda = geração própria + saldo líquido de importação. Sem diferença nos países selecionados."
+                "Demanda = geração própria + importações − exportações. Sem diferença nos países selecionados."
             )
 
 
@@ -203,6 +203,7 @@ def panorama(tables, names, countries, start, end):
     supply(now, rows, names)
     highlights(tables, rows, names, now, metric)
     with st.expander("Dados e método de cálculo"):
+        st.caption(EXCHANGE_GUIDE)
         st.dataframe(
             [
                 {
@@ -219,5 +220,5 @@ def panorama(tables, names, countries, start, end):
             "O último ano do período define o panorama. Variações comparam o ano anterior em % para volumes e em pontos percentuais para participações. A participação solar e eólica na matriz elétrica usa a geração elétrica total de cada país como denominador. Para grupos de países, a participação renovável na matriz elétrica é a razão entre a soma da geração elétrica renovável e a soma da geração elétrica total. A fonte dominante é a de maior geração individual."
         )
         st.caption(
-            "Cobertura anual ou autossuficiência elétrica = geração elétrica ÷ demanda de eletricidade × 100. Um excedente anual não garante autonomia em todos os horários. Importações líquidas são intercâmbio, não geração. Saldo negativo indica exportação. O excedente é a geração acima da demanda interna. Diferença = demanda − geração − saldo líquido registrado. Valores originais preservados. O traço indica dado ausente ou denominador zero."
+            "Cobertura anual ou autossuficiência elétrica = geração elétrica ÷ demanda de eletricidade × 100. Um excedente anual não garante autonomia em todos os horários. Intercâmbio elétrico = importações − exportações. O cartão mostra a magnitude após a soma com sinais. O excedente é a geração acima da demanda interna. Diferença = demanda − geração − intercâmbio elétrico registrado. O traço indica dado ausente ou denominador zero."
         )

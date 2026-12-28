@@ -6,7 +6,6 @@ from src import charts, theme
 from src import components as ui
 from src.metrics import EXCHANGE_GUIDE, balance_class, br, describe, ratio
 from src.queries import query, select
-from views.matriz import style
 
 CSS = """<style>
 .geo-rank{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;margin:22px 0 9px}
@@ -160,7 +159,7 @@ def highlights(tables, rows, names, now, metric):
     for row in rows:
         code = row["code"]
         leaders = [r for r in sources if r["entity_code"] == code and r["ano"] == now["yr"]]
-        title = " / ".join(style(r["fonte"])[0] for r in leaders) or "Sem fonte dominante"
+        title = " / ".join(ui.source_style(r["fonte"])[0] for r in leaders) or "Sem fonte dominante"
         if leaders and row["g"]:
             title += " · " + charts.metric_text(
                 "pct", ratio(leaders[0]["generation_twh"], row["g"])

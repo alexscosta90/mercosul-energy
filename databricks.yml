@@ -4,16 +4,18 @@ bundle:
 include:
   - resources/*.yml
 
-# A raiz do Bundle é também a pasta dos notebooks e módulos importados.
+# Os módulos ficam ao lado dos notebooks em pipeline/ no workspace.
 sync:
   include:
-    - mercosul_*.py
+    - pipeline/mercosul_*.py
   exclude:
-    - 00_teste_conectividade.ipynb
+    - dashboard/**
+    - .streamlit/**
     - docs/**
-    - tests/**
     - README.md
-    - requirements-test.txt
+    - pipeline/00_teste_conectividade.ipynb
+    - pipeline/tests/**
+    - pipeline/requirements-test.txt
 
 workspace:
   root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/incremental/${bundle.target}

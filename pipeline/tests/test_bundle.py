@@ -14,7 +14,7 @@ import yaml
 from mercosul_config import destino
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 BUNDLE = yaml.safe_load((ROOT / "databricks.yml").read_bytes())
 JOB = yaml.safe_load((ROOT / "resources/mercosul_job.yml").read_bytes())["resources"]["jobs"]["mercosul_energy_job"]
 
@@ -46,11 +46,23 @@ class Bundle(unittest.TestCase):
             resolver("", "mercosul_energy_homolog")
 
     def test_tarefas(self):
+        self.assertEqual(BUNDLE["include"], ["resources/*.yml"])
+        self.assertEqual(BUNDLE["sync"]["include"], ["pipeline/mercosul_*.py"])
+        self.assertCountEqual(BUNDLE["sync"]["exclude"], [
+            "dashboard/**", ".streamlit/**", "docs/**", "README.md",
+            "pipeline/00_teste_conectividade.ipynb", "pipeline/tests/**",
+            "pipeline/requirements-test.txt",
+        ])
+        self.assertEqual(len(JOB["tasks"]), 8)
+        caminhos = {"setup": "01_setup", "silver": "03_silver",
+                    "gold": "04_gold", "auditoria": "05_auditoria"}
         tarefas = {t["task_key"]: t for t in JOB["tasks"]}
         bronze = {"bronze_" + p for p in ("bra", "arg", "pry", "ury")}
         self.assertEqual(set(tarefas), bronze | {"setup", "silver", "gold", "auditoria"})
         for nome, tarefa in tarefas.items():
             notebook = tarefa["notebook_task"]
+            base = "02_bronze" if nome in bronze else caminhos[nome]
+            self.assertEqual(notebook["notebook_path"], f"../pipeline/{base}.ipynb")
             params = notebook["base_parameters"]
             self.assertEqual(params["ambiente"], "${bundle.target}")
             self.assertEqual(params["catalogo"], "${var.catalogo}")

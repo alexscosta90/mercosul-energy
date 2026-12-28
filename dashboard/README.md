@@ -72,3 +72,5 @@ em domínio público, recortados para a América do Sul a partir do
 [arquivo de países 1:110m](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_0_countries.geojson).
 Só as geometrias disponíveis são coloridas no mapa. A tabela e o ranking
 preservam os países selecionados mesmo sem geometria.
+
+[Proposta histórica de design e análise (D2)](../docs/historico/dashboard-d2.md)

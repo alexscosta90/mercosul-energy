@@ -111,7 +111,13 @@ databricks bundle run -t homolog --profile mercosul-energy --params modo_carga=r
 ## Testes locais
 
 Os testes usam DuckDB local para o SQL e simulam a interface do Spark.
-Defina `MERCOSUL_BACKUP` como o diretório que contém a pasta `landing` do
-backup e execute `python -B -m unittest discover -s tests -v` na raiz do projeto.
+Para incluir a regressão histórica, defina `MERCOSUL_BACKUP` com o caminho absoluto
+do diretório que contém `landing/` antes de executar o uv. Veja os [pré-requisitos](arquitetura.md).
+Execute da raiz do repositório:
+
+```bash
+uv run --no-project --directory pipeline --python 3.12 --with-requirements requirements-test.txt python -B -m unittest discover -s tests -v
+```
+
 O teste de referência lê os arquivos originais e escreve somente em pasta
 temporária. Sem a variável, os testes com o snapshot são ignorados.

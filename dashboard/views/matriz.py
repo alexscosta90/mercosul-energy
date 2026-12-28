@@ -1,4 +1,3 @@
-from hashlib import sha256
 from html import escape
 
 import streamlit as st
@@ -8,24 +7,6 @@ from src import theme
 from src.metrics import br, describe, extreme, ratio, total
 from src.queries import matrix_data
 from views.transicao import transition_panel
-
-SOURCES = {
-    "Hydro": ("Hidráulica", "#38BDF8"),
-    "Solar": ("Solar", ui.SUN),
-    "Wind": ("Eólica", ui.WIND),
-    "Nuclear": ("Nuclear", "#E99AEF"),
-    "Bioenergy": ("Bioenergia", "#54D68A"),
-    "Gas": ("Gás", "#FB923C"),
-    "Coal": ("Carvão", "#94A3B8"),
-    "Other fossil": ("Outras fósseis", "#E87979"),
-    "Other renewables": ("Outras renováveis", "#2DD4BF"),
-}
-
-
-def style(source):
-    return SOURCES.get(
-        source, (source, ["#E5A6F7", "#64DFDF", "#FDBA74"][sha256(source.encode()).digest()[0] % 3])
-    )
 
 
 def composition(data, countries, year, sources):
@@ -41,7 +22,7 @@ def composition(data, countries, year, sources):
 
 def profile(pair, renewable):
     generation, values = pair
-    active = {style(s)[0]: v for s, v in values.items() if v is not None and v > 0}
+    active = {ui.source_style(s)[0]: v for s, v in values.items() if v is not None and v > 0}
     leader, peak = extreme(active)
     return (
         leader,
@@ -58,7 +39,7 @@ def matrix_chart(national, chosen, unit):
         100 if unit == "%" else max(sum(v[s] or 0 for s in chosen) for _, v in national.values())
     )
     for source in chosen:
-        name, color = style(source)
+        name, color = ui.source_style(source)
         volumes = [v[source] for _, v in national.values()]
         shares = [ratio(v[source], g) for g, v in national.values()]
         fig.add_bar(
@@ -152,7 +133,9 @@ def matriz(tables, names, countries, start, end):
     .st-key-mix_metrics .foot{width:100%}}
     </style>""")
     heading = st.container()
-    available = sorted({s for _, y, s in data[1] if start <= y <= end}, key=lambda s: style(s)[0])
+    available = sorted(
+        {s for _, y, s in data[1] if start <= y <= end}, key=lambda s: ui.source_style(s)[0]
+    )
     with st.container(horizontal=True, vertical_alignment="bottom"):
         year = st.selectbox("Ano de referência", years, width=165)
         with (
@@ -163,7 +146,7 @@ def matriz(tables, names, countries, start, end):
                 "Fontes visíveis",
                 available,
                 default=available,
-                format_func=lambda s: style(s)[0],
+                format_func=lambda s: ui.source_style(s)[0],
                 key="sources",
             )
     with heading:
@@ -220,7 +203,7 @@ def matriz(tables, names, countries, start, end):
             label_visibility="collapsed",
         )
         legend = "".join(
-            f'<span><i style="background:{style(s)[1]}"></i>{escape(style(s)[0])}</span>'
+            f'<span><i style="background:{ui.source_style(s)[1]}"></i>{escape(ui.source_style(s)[0])}</span>'
             for s in chosen
         )
         st.html(f'<div class="mix-legend">{legend}</div>')
@@ -244,7 +227,7 @@ def matriz(tables, names, countries, start, end):
             [
                 {
                     "País": country,
-                    "Fonte": style(s)[0],
+                    "Fonte": ui.source_style(s)[0],
                     "TWh": br(v[s]),
                     "% do total": br(ratio(v[s], den)),
                     "Total nacional (TWh)": br(den),

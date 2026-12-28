@@ -1,6 +1,8 @@
 # Mercosul Energy Analytics · Plano visual e analítico
 
-**D2 · Proposta para aprovação** — referência v1.0.0, dados anuais de geração elétrica de 2000 a 2025. A unidade de energia é TWh. Os quatro países da seleção inicial são os cobertos pelo snapshot. O recorte não representa necessariamente todos os membros do Mercosul.
+**D2 · Proposta histórica** — referência v1.0.0, dados anuais de geração elétrica de 2000 a 2025. A unidade de energia é TWh. Os quatro países da seleção inicial são os cobertos pelo snapshot. O recorte não representa necessariamente todos os membros do Mercosul.
+
+O desenho original foi preservado para consulta. Veja as cinco páginas atuais na [documentação do dashboard](../../dashboard/README.md).
 
 ## Experiência comum
 

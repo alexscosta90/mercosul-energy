@@ -18,9 +18,9 @@ flowchart LR
 
 O [Job](../resources/mercosul_job.yml) permite uma execução simultânea por
 destino. Cada Bronze usa o ID da execução e lê apenas os arquivos do seu país.
-A Silver espera o sucesso das quatro tarefas. A [auditoria](../05_auditoria.ipynb)
+A Silver espera o sucesso das quatro tarefas. A [auditoria](../pipeline/05_auditoria.ipynb)
 usa o mesmo ID ou a captura de origem em um replay. Consulte também as
-[conferências preservadas](validacoes_bronze.md).
+[conferências preservadas](historico/validacoes_bronze.md).
 
 ## Isolamento do Bundle
 
@@ -37,7 +37,7 @@ target separam o estado do Bundle da implantação original.
 | Secret scope | mercosul-energy | mercosul-energy-homolog |
 
 As tarefas recebem `ambiente` do target e `catalogo` das variáveis do Bundle.
-[mercosul_config.py](../mercosul_config.py) exige um nome iniciado por letra,
+[mercosul_config.py](../pipeline/mercosul_config.py) exige um nome iniciado por letra,
 com letras minúsculas, dígitos ou sublinhados e o sufixo do ambiente. A ausência
 dos parâmetros, o catálogo original `mercosul_energy` e o sufixo de outro ambiente
 interrompem a tarefa antes do acesso a dados. Tabelas e caminhos usam o catálogo
@@ -69,18 +69,19 @@ catálogo isolado e valide os privilégios do setup antes de executar o Job.
 
 ## Módulos e testes
 
-Os notebooks e os seis módulos `mercosul_*.py` ficam na raiz. A regra
-`sync.include` inclui esses arquivos na distribuição. A suíte local importa
-os módulos em uma pasta temporária isolada e verifica as dependências do Job.
-Os módulos foram importados no serverless nas duas [execuções completas em homologação](homologacao.md).
+Em [pipeline/](../pipeline/), os notebooks 01 a 05 ficam ao lado dos seis módulos
+`mercosul_*.py` incluídos no sync. O notebook 00 é um diagnóstico opcional fora do Job e do sync.
+O Bundle também exclui o dashboard, o tema, a documentação e os testes e dependências de teste do pipeline.
+A suíte importa os módulos em uma pasta temporária isolada e verifica as oito tarefas.
+As [execuções no serverless](homologacao.md) documentam a estrutura anterior à reorganização.
 
-Em ambiente virtual, use [requirements-test.txt](../requirements-test.txt) e
-execute `python -B -m unittest discover -s tests -v` na raiz. A variável opcional
-`MERCOSUL_BACKUP` aceita caminho relativo ou absoluto. Exemplo no PowerShell:
+Execute da raiz com uv e Python 3.12. O uv lê as [dependências](../pipeline/requirements-test.txt)
+em um ambiente isolado. Como `--directory pipeline` muda o diretório de execução, use um
+caminho absoluto para o backup opcional. No PowerShell, adapte o exemplo e descomente a primeira linha se tiver a captura.
 
 ```powershell
-$env:MERCOSUL_BACKUP = "../dados/Etapa0"
-python -B -m unittest discover -s tests -v
+# $env:MERCOSUL_BACKUP = (Resolve-Path "../dados/Etapa0").Path
+uv run --no-project --directory pipeline --python 3.12 --with-requirements requirements-test.txt python -B -m unittest discover -s tests -v
 ```
 
 A pasta deve conter `landing/`, `bronze/`, `silver/`, `gold/` e `schemas/`.
@@ -130,6 +131,6 @@ O crescimento acumulado subtrai 1 da razão antes da multiplicação. A evoluç�
 em pontos percentuais subtrai a participação de 2020. Denominadores zero
 produzem valores nulos. Os indicadores normalizados começam em 2020.
 
-Os resultados [históricos](resultados.md) documentam a referência de regressão.
+Os resultados [históricos](historico/resultados.md) documentam a referência de regressão.
 A comparação entre as fontes individuais e a geração total alerta sobre desvios
 acima de 0,02 TWh. A igualdade com o mesmo recorte da Silver é obrigatória.

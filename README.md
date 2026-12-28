@@ -97,6 +97,9 @@ A homologação reproduziu **1.716 chaves únicas na Silver** e **1.300 registro
 **FinOps** — para os quatro países, a janela de 2024–2025 cobre 132 dos 1.716 registros históricos.
 Isso representa **92,31% de redução potencial no volume extraído**. A economia financeira não foi medida.
 
+O diretório `pipeline/` reúne notebooks, módulos e testes. O Job fica em `resources/` e o Bundle na raiz.
+Em `dashboard/` ficam a aplicação e o snapshot. A documentação atual e as evidências anteriores ficam em `docs/` e `docs/historico/`, respectivamente.
+
 ## Execução local
 
 Com Git, uv e Python 3.12, execute a partir da raiz do projeto após a clonagem.
@@ -136,8 +139,8 @@ O [replay de capturas existentes](docs/landing.md) dispensa a chave. Confira o [
 ## Documentação
 
 - [Dashboard, testes e publicação no Streamlit](dashboard/README.md)
-- [Arquitetura, contratos e regras de qualidade](docs/arquitetura.md) · [Ingestão e recuperação](docs/landing.md)
-- [Homologação e métricas FinOps](docs/homologacao.md) · [Evidências da versão anterior](docs/resultados.md)
+- [Arquitetura, contratos e testes do pipeline](docs/arquitetura.md) · [Ingestão e recuperação](docs/landing.md)
+- [Homologação e métricas FinOps](docs/homologacao.md) · [Evidências da versão anterior](docs/historico/resultados.md)
 - [Dados da Ember adaptados sob CC BY 4.0](dashboard/data/v1.0.0/ATTRIBUTION.md)
 
 ## Autor

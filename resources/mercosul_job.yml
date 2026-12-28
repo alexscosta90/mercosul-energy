@@ -33,7 +33,7 @@ resources:
       tasks:
         - task_key: setup
           notebook_task:
-            notebook_path: ../01_setup.ipynb
+            notebook_path: ../pipeline/01_setup.ipynb
             base_parameters:
               ambiente: ${bundle.target}
               catalogo: ${var.catalogo}
@@ -42,7 +42,7 @@ resources:
           depends_on:
             - task_key: setup
           notebook_task:
-            notebook_path: ../02_bronze.ipynb
+            notebook_path: ../pipeline/02_bronze.ipynb
             base_parameters:
               ambiente: ${bundle.target}
               catalogo: ${var.catalogo}
@@ -55,7 +55,7 @@ resources:
           depends_on:
             - task_key: setup
           notebook_task:
-            notebook_path: ../02_bronze.ipynb
+            notebook_path: ../pipeline/02_bronze.ipynb
             base_parameters:
               ambiente: ${bundle.target}
               catalogo: ${var.catalogo}
@@ -68,7 +68,7 @@ resources:
           depends_on:
             - task_key: setup
           notebook_task:
-            notebook_path: ../02_bronze.ipynb
+            notebook_path: ../pipeline/02_bronze.ipynb
             base_parameters:
               ambiente: ${bundle.target}
               catalogo: ${var.catalogo}
@@ -81,7 +81,7 @@ resources:
           depends_on:
             - task_key: setup
           notebook_task:
-            notebook_path: ../02_bronze.ipynb
+            notebook_path: ../pipeline/02_bronze.ipynb
             base_parameters:
               ambiente: ${bundle.target}
               catalogo: ${var.catalogo}
@@ -97,7 +97,7 @@ resources:
             - task_key: bronze_pry
             - task_key: bronze_ury
           notebook_task:
-            notebook_path: ../03_silver.ipynb
+            notebook_path: ../pipeline/03_silver.ipynb
             base_parameters:
               ambiente: ${bundle.target}
               catalogo: ${var.catalogo}
@@ -106,7 +106,7 @@ resources:
           depends_on:
             - task_key: silver
           notebook_task:
-            notebook_path: ../04_gold.ipynb
+            notebook_path: ../pipeline/04_gold.ipynb
             base_parameters:
               ambiente: ${bundle.target}
               catalogo: ${var.catalogo}
@@ -115,7 +115,7 @@ resources:
           depends_on:
             - task_key: gold
           notebook_task:
-            notebook_path: ../05_auditoria.ipynb
+            notebook_path: ../pipeline/05_auditoria.ipynb
             base_parameters:
               ambiente: ${bundle.target}
               catalogo: ${var.catalogo}

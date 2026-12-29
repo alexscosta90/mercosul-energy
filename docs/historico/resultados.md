@@ -1,9 +1,9 @@
 # Resultados da arquitetura anterior
 
-As imagens desta página e todos os arquivos em `docs/images/` pertencem à
+Os quatro prints atuais do dashboard ficam em `docs/images/`. As oito imagens em `docs/historico/images/` pertencem à
 versão anterior (commit `520d477`). O Job daquela versão tinha sete tarefas
 e recarregava todo o histórico. O tempo de 3 min 37 s e as evidências abaixo
-não medem o desempenho do fluxo incremental de oito tarefas.
+não medem o desempenho do [Job atual de oito tarefas](../arquitetura.md).
 
 A referência da Etapa 0 preserva quatro capturas de 05/12/2026 e os snapshots
 das dez tabelas. Os registros de negócio coincidem com as evidências então

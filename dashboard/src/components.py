@@ -1,6 +1,7 @@
 """Componentes das análises Gold, com as mesmas escalas e cartões do Panorama."""
 
 from contextlib import contextmanager
+from hashlib import sha256
 from html import escape
 
 import streamlit as st
@@ -15,6 +16,25 @@ SUN = "#FFD166"
 WIND = "#928BFF"
 VIOLET = "#B6A5FF"
 GREY = "#B8C6DA"
+
+
+SOURCES = {
+    "Hydro": ("Hidráulica", "#38BDF8"),
+    "Solar": ("Solar", SUN),
+    "Wind": ("Eólica", WIND),
+    "Nuclear": ("Nuclear", "#E99AEF"),
+    "Bioenergy": ("Bioenergia", "#54D68A"),
+    "Gas": ("Gás", "#FB923C"),
+    "Coal": ("Carvão", "#94A3B8"),
+    "Other fossil": ("Outras fósseis", "#E87979"),
+    "Other renewables": ("Outras renováveis", "#2DD4BF"),
+}
+
+
+def source_style(source):
+    return SOURCES.get(
+        source, (source, ["#E5A6F7", "#64DFDF", "#FDBA74"][sha256(source.encode()).digest()[0] % 3])
+    )
 
 
 def kpi(title, value, unit, foot, tone=CYAN, signed=False):
@@ -145,47 +165,9 @@ def bars(labels, series, unit, mode="group", center=False, height=254):
     return layout(fig, len(series) > 1)
 
 
-def heatmap(years, labels, grid, unit, signed=False):
-    fig = figure(max(200, len(labels) * 42 + 90))
-    bound = max([abs(float(v)) for row in grid for v in row if v is not None] + [0]) or 1
-    fig.add_heatmap(
-        x=years,
-        y=labels,
-        z=grid,
-        xgap=2,
-        ygap=3,
-        zmin=-bound if signed else 0,
-        zmax=bound if signed else 100,
-        colorscale=["#2DD4BF", "#32405C", "#FFAD52"] if signed else ["#20304D", "#14677D", GREEN],
-        colorbar={
-            "orientation": "h",
-            "thickness": 8,
-            "len": 0.8,
-            "y": -0.4,
-            "tickvals": [-bound, 0, bound] if signed else [0, 50, 100],
-            "ticktext": [br(-bound), "0", br(bound)] if signed else ["0", "50", "100"],
-        },
-        text=[[describe(v, unit, signed) for v in row] for row in grid],
-        hoverongaps=False,
-        hovertemplate="%{y} · %{x}<br>%{text}<extra></extra>",
-    )
-    fig.update_yaxes(autorange="reversed", showgrid=False)
-    return time_axis(layout(fig), years).update_layout(hovermode="closest")
-
-
 def country_lines(years, countries, names, read, unit, ref=None):
     return lines(
         years, [(names[c], [read(c, y) for y in years], country(c)) for c in countries], unit, ref
-    )
-
-
-def matrix_heat(years, countries, names, read, unit, signed=False):
-    return heatmap(
-        years,
-        [names[c] for c in countries],
-        [[read(c, y) for y in years] for c in countries],
-        unit,
-        signed,
     )
 
 

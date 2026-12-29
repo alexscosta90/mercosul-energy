@@ -1,7 +1,7 @@
 # Conferências consolidadas da Bronze
 
 Origem em `02_bronze.ipynb`, commit `520d477`, células 9 e 18.
-A tarefa [auditoria](../05_auditoria.ipynb) executa as conferências após a Gold.
+A tarefa [auditoria](../../pipeline/05_auditoria.ipynb) executa as conferências após a Gold.
 Ela utiliza o ID da execução ou a captura de origem no replay. Cada país
 pode ter seu próprio intervalo incremental. O histórico completo é usado
 para determinar as chaves vigentes que devem estar na Silver.

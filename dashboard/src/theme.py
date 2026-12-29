@@ -3,7 +3,7 @@ from html import escape
 
 import streamlit as st
 
-from src.metrics import br, delta, ratio
+from src.metrics import balance_class, br, delta, ratio
 
 STYLE = """<style>
 .brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:750;line-height:1.1}
@@ -61,38 +61,38 @@ ICONS = [
 ]
 
 
+def exchange_card(net, suffix=""):
+    value = br(abs(net)) if net is not None else "—"
+    return (
+        "Intercâmbio elétrico",
+        value,
+        "TWh" if net is not None else "",
+        balance_class(net),
+        "#B6A5FF",
+        suffix,
+    )
+
+
 def cards(now, previous):
     items = []
     for key, title, tone in [
         ("g", "Geração elétrica", "#00D4FF"),
         ("d", "Demanda", "#FFD166"),
         ("pct", "Renováveis", "#36D399"),
-        ("net", "Intercâmbio elétrico", "#B6A5FF"),
     ]:
         v = now[key]
         unit = "%" if key == "pct" else "TWh"
-        if key == "net":
-            if v > 0:
-                foot = "Importação líquida"
-            elif v < 0:
-                foot = "Exportação líquida"
-            else:
-                foot = "Equilíbrio no intercâmbio"
-            share = ratio(abs(v), now.get("d"))
-            compare = (
-                f" · {br(share)}% da demanda" if share is not None else " · Percentual indefinido"
-            )
-        else:
-            change = delta(v, previous.get(key), key == "pct")
-            foot = (
-                ("Indefinido" if v is None else "Sem comparação")
-                if change is None
-                else br(change, True) + (" p.p." if key == "pct" else "%")
-            )
-            compare = f" · vs. {now['yr'] - 1}" if previous else ""
-        items.append(
-            (title, br(v, key == "net"), unit if v is not None else "", foot, tone, compare)
+        change = delta(v, previous.get(key), key == "pct")
+        foot = (
+            ("Indefinido" if v is None else "Sem comparação")
+            if change is None
+            else br(change, True) + (" p.p." if key == "pct" else "%")
         )
+        compare = f" · vs. {now['yr'] - 1}" if previous else ""
+        items.append((title, br(v), unit if v is not None else "", foot, tone, compare))
+    share = ratio(now["net"], now.get("d"))
+    suffix = f" · {br(abs(share))}% da demanda" if share is not None else " · Percentual indefinido"
+    items.append(exchange_card(now["net"], suffix if now["net"] is not None else ""))
     tiles(items)
 
 

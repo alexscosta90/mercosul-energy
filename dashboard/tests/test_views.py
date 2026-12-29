@@ -172,7 +172,8 @@ def test_balanco(tables):
     data = annual_data(tables, codes)
     assert data["PRY", 2025]["net"] == D("-15.70")
     assert balance_class(data["PRY", 2025]["net"]) == "Exportador líquido"
-    assert balance_class(D(0)) == "Saldo zero" and balance_class(None) == "Sem informação"
+    assert balance_class(D(0)) == "Intercâmbio equilibrado"
+    assert balance_class(None) == "Dados indisponíveis"
     assert br(annual(data, codes, 2025)["balance_pct"]) == "0,81"
     app = render("balanco")
     app.radio[0].set_value("% da demanda").run()

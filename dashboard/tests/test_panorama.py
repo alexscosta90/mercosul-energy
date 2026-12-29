@@ -7,8 +7,11 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from src.database import ROOT, read_files, validate
-from src.metrics import br, delta, insights
+from src.filters import NAMES
+from src.metrics import annual, balance_class, br, delta, insights
 from src.queries import query
+from src.theme import exchange_card
+from views.balanco import balance_data, exchange_history
 
 DIR = ROOT / "data" / "v1.0.0"
 
@@ -111,11 +114,11 @@ def test_format():
 @pytest.mark.parametrize(
     ("net", "demand", "value", "label", "share"),
     [
-        ("7.95", "982.75", "+7,95", "Importação líquida", "0,81% da demanda"),
-        ("-15.70", "29.70", "−15,70", "Exportação líquida", "52,86% da demanda"),
-        ("0", "100", "0,00", "Equilíbrio no intercâmbio", "0,00% da demanda"),
-        ("1", "0", "+1,00", "Importação líquida", "Percentual indefinido"),
-        ("-1", None, "−1,00", "Exportação líquida", "Percentual indefinido"),
+        ("7.95", "982.75", "7,95", "Importador líquido", "0,81% da demanda"),
+        ("-15.70", "29.70", "15,70", "Exportador líquido", "52,86% da demanda"),
+        ("0", "100", "0,00", "Intercâmbio equilibrado", "0,00% da demanda"),
+        ("1", "0", "1,00", "Importador líquido", "Percentual indefinido"),
+        ("-1", None, "1,00", "Exportador líquido", "Percentual indefinido"),
     ],
 )
 def test_interchange_card(monkeypatch, net, demand, value, label, share):
@@ -125,6 +128,43 @@ def test_interchange_card(monkeypatch, net, demand, value, label, share):
     monkeypatch.setattr(theme, "tiles", items.extend)
     theme.cards({"g": 1, "pct": 0, "net": D(net), "d": D(demand) if demand else None}, {})
     assert items[3] == ("Intercâmbio elétrico", value, "TWh", label, "#B6A5FF", " · " + share)
+
+
+@pytest.mark.parametrize(
+    "codes,net,value,label",
+    [
+        (["PRY"], "-15.70", "15,70", "Exportador líquido"),
+        (["BRA"], "11.59", "11,59", "Importador líquido"),
+        (["ARG"], "9.28", "9,28", "Importador líquido"),
+        (["URY"], "2.78", "2,78", "Importador líquido"),
+        (list(NAMES), "7.95", "7,95", "Importador líquido"),
+    ],
+)
+def test_exchange_gold(data, codes, net, value, label):
+    _, tables = data
+    raw = annual(balance_data(tables, codes), codes, 2025)["net"]
+    assert raw == D(net) == query(tables, codes, 2025, 2025)[0][-1]["net"]
+    assert exchange_card(raw)[1:4] == (value, "TWh", label)
+
+
+def test_missing_exchange():
+    assert exchange_card(None)[1:4] == ("—", "", "Dados indisponíveis")
+
+
+@pytest.mark.parametrize("key,unit", [("net", "TWh"), ("balance_pct", "% da demanda")])
+def test_signed_history(data, key, unit):
+    _, tables = data
+    records = balance_data(tables, list(NAMES))
+    years = list(range(2000, 2026))
+    fig = exchange_history(records, NAMES, list(NAMES), years, key, unit)
+    traces = {line.name: line for line in fig.data}
+    for row in tables["balanco_eletrico"].to_pylist():
+        trace = traces[NAMES[row["entity_code"]]]
+        i = years.index(row["ano"])
+        net = row["importacao_liquida_twh"]
+        expected = net if key == "net" else net * 100 / row["demanda_twh"]
+        assert float(trace.y[i]) == float(expected)
+        assert trace.customdata[i] == balance_class(net)
 
 
 def test_page():

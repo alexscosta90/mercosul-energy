@@ -3,7 +3,7 @@ import json
 from plotly import graph_objects as go
 
 from src.database import ROOT
-from src.metrics import br
+from src.metrics import balance_class, br
 
 COLORS = {"BRA": "#4ADE80", "ARG": "#7DD3FC", "PRY": "#FB8197", "URY": "#C4B5FD"}
 MEASURES = {
@@ -13,7 +13,7 @@ MEASURES = {
     "solar": "Solar (%)",
     "wind": "Eólica (%)",
     "coverage": "Autossuficiência elétrica (%)",
-    "net": "Saldo líquido (TWh)",
+    "net": "Intercâmbio elétrico (TWh)",
 }
 LAND = json.loads((ROOT / "assets/south-america.geojson").read_bytes())["features"]
 LABELS = {"BRA": (-51, -10), "ARG": (-65, -36), "PRY": (-42, -23), "URY": (-42, -34)}
@@ -54,6 +54,12 @@ def choropleth(rows, names, key):
         top = 100
     if key == "coverage":
         top = max(top, 100)
+
+    def tooltip(code):
+        value = values.get(code)
+        label = names.get(code, code) + " · " + metric_text(key, value)
+        return label + "<br>" + balance_class(value) if key == "net" else label
+
     for feat in sorted(LAND, key=lambda f: f["id"] in values):
         code = feat["id"]
         geom = feat["geometry"]
@@ -62,7 +68,7 @@ def choropleth(rows, names, key):
             paths = [paths]
         v = values.get(code)
         color = COLORS.get(code, "#22334B") if v is not None else "#22334B"
-        label = names.get(code, code) + " · " + metric_text(key, v)
+        label = tooltip(code)
         for polygon in paths:
             x, y = zip(*polygon[0])
             fig.add_scatter(
@@ -106,7 +112,7 @@ def choropleth(rows, names, key):
         mode="markers",
         marker={"size": 36, "opacity": 0.01},
         customdata=codes,
-        text=[names[c] + " · " + metric_text(key, values[c]) for c in codes],
+        text=[tooltip(c) for c in codes],
         hovertemplate="%{text}<extra></extra>",
         selected={"marker": {"opacity": 0.01}},
         unselected={"marker": {"opacity": 0.01}},

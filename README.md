@@ -145,4 +145,8 @@ O [replay de capturas existentes](docs/landing.md) dispensa a chave. Confira o [
 
 ## Autor
 
-[Alex Santos da Costa](https://github.com/alexscosta90) · Engenharia de Dados e Engenharia Elétrica · Programa EmpregaDados
+**Alex Santos da Costa** | [@alexscosta90](https://github.com/alexscosta90)
+
+**Engenharia de Dados | Databricks | Python | SQL | Apache Spark | Delta Lake | Engenheiro Eletricista**
+
+Profissional com experiência no setor elétrico, conectando conhecimentos de Engenharia Elétrica e Engenharia de Dados para desenvolver pipelines, automações e soluções analíticas orientadas a problemas reais.
